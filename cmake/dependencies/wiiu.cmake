@@ -18,7 +18,7 @@ if (NOT ${spdlog_FOUND})
         GIT_REPOSITORY https://github.com/gabime/spdlog.git
         GIT_TAG v1.13.0
         OVERRIDE_FIND_PACKAGE
-        PATCH_COMMAND patch -p1 -i "${CMAKE_CURRENT_SOURCE_DIR}/cmake/dependencies/patches/spdlog-wiiu.patch"
+        PATCH_COMMAND git apply --whitespace=fix "${CMAKE_CURRENT_SOURCE_DIR}/cmake/dependencies/patches/spdlog-wiiu.patch"
         # don't try to apply the patch multiple times https://stackoverflow.com/a/73725257
         UPDATE_DISCONNECTED 1
     )
@@ -32,6 +32,31 @@ if (NOT ${spdlog_FOUND})
     option(SPDLOG_NO_THREAD_ID "" ON)
 
     FetchContent_MakeAvailable(spdlog)
+endif()
+
+#=================== libzip ===================
+# Always build from source for WiiU to ensure proper cross-compilation.
+# System find_package may find a host libzip which won't work for PPC.
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+set(BUILD_TOOLS OFF)
+set(BUILD_REGRESS OFF)
+set(BUILD_EXAMPLES OFF)
+set(BUILD_DOC OFF)
+set(BUILD_OSSFUZZ OFF)
+set(BUILD_SHARED_LIBS OFF)
+FetchContent_Declare(
+    libzip
+    GIT_REPOSITORY https://github.com/nih-at/libzip.git
+    GIT_TAG v1.10.1
+    OVERRIDE_FIND_PACKAGE
+)
+FetchContent_MakeAvailable(libzip)
+list(APPEND ADDITIONAL_LIB_INCLUDES ${libzip_SOURCE_DIR}/lib ${libzip_BINARY_DIR})
+
+# OTRExporter links against LibZip::LibZip (vcpkg convention),
+# but source-built libzip provides libzip::zip via the 'zip' target.
+if(TARGET zip AND NOT TARGET LibZip::LibZip)
+    add_library(LibZip::LibZip ALIAS zip)
 endif()
 
 #======== thread-pool ========
