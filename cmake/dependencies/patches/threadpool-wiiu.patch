@@ -7,12 +7,12 @@
 +#ifdef __WIIU__
 +    #include <bits/gthr.h>
 +#endif
- 
+
  /**
   * @brief A namespace used by Barak Shoshany's projects.
 @@ -106,6 +109,19 @@
          friend class BS::thread_pool;
- 
+
      public:
 +#ifdef __WIIU__
 +        thread_info_index()
@@ -43,7 +43,7 @@
 +#endif
              return index;
          }
- 
+
      private:
 +#ifdef __WIIU__
 +        void set_index(size_t index)
@@ -59,11 +59,11 @@
          optional_index index = std::nullopt;
 +#endif
      }; // class thread_info_index
- 
+
      /**
 @@ -131,6 +163,19 @@
          friend class BS::thread_pool;
- 
+
      public:
 +#ifdef __WIIU__
 +        thread_info_pool()
@@ -94,7 +94,7 @@
 +#endif
              return pool;
          }
- 
+
      private:
 +#ifdef __WIIU__
 +        void set_pool(thread_pool* pool)
@@ -110,7 +110,7 @@
          optional_pool pool = std::nullopt;
 +#endif
      }; // class thread_info_pool
- 
+
 +#ifndef __WIIU__
      /**
       * @brief A `thread_local` object used to obtain information about the index of the current thread.
@@ -124,7 +124,7 @@
 +    inline thread_info_pool get_pool;
 +#endif
  } // namespace this_thread
- 
+
  /**
 @@ -906,8 +972,13 @@
       */
@@ -152,5 +152,5 @@
          this_thread::get_pool.pool = std::nullopt;
 +#endif
      }
- 
+
      // ===============
